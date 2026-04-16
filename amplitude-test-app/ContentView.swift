@@ -5,13 +5,18 @@
 
 import SwiftUI
 import AmplitudeSwift
+import Experiment
 
 struct ContentView: View {
     let amplitude: Amplitude
+    let experiment: ExperimentClient
 
     // User ID
     @State private var userId = ""
     @State private var userIdExpanded = false
+
+    // Other Test
+    @State private var otherTestExpanded = false
 
     // User Property
     @State private var userPropertyName = ""
@@ -35,6 +40,7 @@ struct ContentView: View {
     private let blueColor = Color(red: 0.145, green: 0.388, blue: 0.922)
 
     var body: some View {
+        NavigationStack {
         ZStack(alignment: .bottomTrailing) {
             Color(.systemGray6)
                 .ignoresSafeArea()
@@ -54,6 +60,10 @@ struct ContentView: View {
 
                         CollapsibleCard(title: "Event", isExpanded: $eventExpanded) {
                             eventSection
+                        }
+
+                        CollapsibleCard(title: "Other Test", isExpanded: $otherTestExpanded) {
+                            otherTestSection
                         }
                     }
                     .padding(16)
@@ -84,6 +94,7 @@ struct ContentView: View {
         } message: {
             Text(alertMessage)
         }
+        } // NavigationStack
     }
 
     // MARK: - Banner
@@ -226,6 +237,24 @@ struct ContentView: View {
             }
 
             primaryButton(title: "Send", action: handleSendEvent)
+        }
+    }
+
+    // MARK: - Other Test Section
+
+    private var otherTestSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink(destination: WebViewTestView(experiment: experiment, userId: amplitude.getUserId())) {
+                Text("WebView Test")
+                    .font(.body)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(blueColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -466,6 +495,10 @@ struct ContentView: View {
     ContentView(
         amplitude: Amplitude(
             configuration: Configuration(apiKey: "preview")
+        ),
+        experiment: Experiment.initializeWithAmplitudeAnalytics(
+            apiKey: "client-ZAXnrvfOzA866W08BjyYYp49RK8klVNm",
+            config: ExperimentConfigBuilder().build()
         )
     )
 }
